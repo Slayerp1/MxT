@@ -318,17 +318,18 @@ class Med17MultiVariantTest {
     @Test fun `404A - KFZW write only modifies expected bytes`() = verifyKfzwWrite(VARIANTS[0])
     @Test fun `404E - KFZW write only modifies expected bytes`() = verifyKfzwWrite(VARIANTS[1])
     @Test fun `404G - KFZW write only modifies expected bytes`() = verifyKfzwWrite(VARIANTS[2])
-    @Test fun `404H - KFZW write only modifies expected bytes`() = verifyKfzwWrite(VARIANTS[3])
+    @Test fun `404H - KFZW resolves to no table without the profile MAIN map`() = verifyKfzwWrite(VARIANTS[3])
     @Test fun `404J - KFZW write only modifies expected bytes`() = verifyKfzwWrite(VARIANTS[4])
-    @Test fun `404L - KFZW write only modifies expected bytes`() = verifyKfzwWrite(VARIANTS[5])
+    @Test fun `404L - KFZW resolves to no table without the profile MAIN map`() = verifyKfzwWrite(VARIANTS[5])
 
     private fun verifyKfzwWrite(variant: Variant) {
         loadVariant(variant)
         val pair = KfzwPreferences.getSelectedMap()
         if (variant.name in NO_GDI_MAIN) {
             // These XDFs name their MAIN map "GDI+-PFI", which the profile does not name: the user picks it, and
-            // ConfigurationW6ReplayTest writes it. Changed by the fix for the name-prefix match, which used to
-            // leave another table here for this test to write.
+            // ConfigurationW6ReplayTest writes it. So on these variants this checks only that KFZW stays
+            // unresolved, and writes nothing. Changed by the fix for the name-prefix match, which used to leave
+            // another table here for this test to write.
             assertNull(pair, "${variant.name}: KFZW has no table to resolve to")
             return
         }
